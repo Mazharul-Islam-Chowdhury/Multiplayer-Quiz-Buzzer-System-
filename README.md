@@ -87,7 +87,7 @@ The controller continuously monitors all player inputs. Once a valid button pres
 ## 📷 Hardware Setup
 
 <p align="center">
-  <img src="buzzer-animation.svg" width="700" alt="Hardware Setup"/>
+  <img src="buzzer-animation(1).svg" width="700" alt="Hardware Setup"/>
 </p>
 
 ## 📁 Repository Structure
