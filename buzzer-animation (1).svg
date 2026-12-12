@@ -1,0 +1,170 @@
+<svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated demo: first press wins and locks other buzzers, moderator marks the answer correct for plus marks or wrong for negative marks, scoreboard updates, then reset." xmlns:c2pa="http://c2pa.org/manifest">
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
+    .loop { animation-duration: 20s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+    .btn { fill: #1e293b; stroke: #00d4ff; stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+    .mbtn { fill: #1e293b; stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+    .led { fill: #0f172a; stroke: #475569; stroke-width: 2; }
+    .wire { stroke: #334155; stroke-width: 3; fill: none; }
+
+    /* player buttons: winner = cyan, late presses = red */
+    @keyframes b1 {0%,6%{fill:#1e293b;transform:scale(1)} 7%,12%{fill:#dc2626;transform:scale(.9)} 14%,39%{fill:#1e293b;transform:scale(1)} 40%,68%{fill:#00d4ff;transform:scale(.9)} 71%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes b2 {0%,8%{fill:#1e293b;transform:scale(1)} 9%,14%{fill:#dc2626;transform:scale(.9)} 16%,42%{fill:#1e293b;transform:scale(1)} 43%,48%{fill:#dc2626;transform:scale(.9)} 51%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes b3 {0%,3%{fill:#1e293b;transform:scale(1)} 4%,30%{fill:#00d4ff;transform:scale(.9)} 33%,44%{fill:#1e293b;transform:scale(1)} 45%,50%{fill:#dc2626;transform:scale(.9)} 53%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes b4 {0%,10%{fill:#1e293b;transform:scale(1)} 11%,16%{fill:#dc2626;transform:scale(.9)} 18%,46%{fill:#1e293b;transform:scale(1)} 47%,52%{fill:#dc2626;transform:scale(.9)} 55%,100%{fill:#1e293b;transform:scale(1)}}
+
+    /* LEDs */
+    @keyframes ledP3 {0%,4%{fill:#0f172a} 5%,34%{fill:#22c55e} 36%,40%{fill:#0f172a} 41%,70%{fill:#991b1b} 72%,100%{fill:#0f172a}}
+    @keyframes ledP1 {0%,4%{fill:#0f172a} 5%,34%{fill:#991b1b} 36%,40%{fill:#0f172a} 41%,70%{fill:#22c55e} 72%,100%{fill:#0f172a}}
+    @keyframes ledBoth {0%,4%{fill:#0f172a} 5%,34%{fill:#991b1b} 36%,40%{fill:#0f172a} 41%,70%{fill:#991b1b} 72%,100%{fill:#0f172a}}
+
+    /* wires + MCU */
+    @keyframes w1 {0%,39%{stroke:#334155} 41%,70%{stroke:#22c55e} 72%,100%{stroke:#334155}}
+    @keyframes w3 {0%,3%{stroke:#334155} 5%,34%{stroke:#22c55e} 36%,100%{stroke:#334155}}
+    @keyframes mcu {0%,4%{stroke:#0077b6} 5%,34%{stroke:#22c55e} 36%,40%{stroke:#0077b6} 41%,70%{stroke:#22c55e} 72%,100%{stroke:#0077b6}}
+
+    /* moderator buttons + wires */
+    @keyframes mbC {0%,15%{fill:#1e293b;transform:scale(1)} 16%,21%{fill:#22c55e;transform:scale(.9)} 23%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes mbW {0%,51%{fill:#1e293b;transform:scale(1)} 52%,57%{fill:#ef4444;transform:scale(.9)} 59%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes mbR {0%,27%{fill:#1e293b;transform:scale(1)} 28%,33%{fill:#f59e0b;transform:scale(.9)} 35%,63%{fill:#1e293b;transform:scale(1)} 64%,69%{fill:#f59e0b;transform:scale(.9)} 71%,100%{fill:#1e293b;transform:scale(1)}}
+    @keyframes mwC {0%,15%{stroke:#334155} 16%,21%{stroke:#22c55e} 23%,100%{stroke:#334155}}
+    @keyframes mwW {0%,51%{stroke:#334155} 52%,57%{stroke:#ef4444} 59%,100%{stroke:#334155}}
+    @keyframes mwR {0%,27%{stroke:#334155} 28%,33%{stroke:#f59e0b} 35%,63%{stroke:#334155} 64%,69%{stroke:#f59e0b} 71%,100%{stroke:#334155}}
+
+    /* scoreboard values */
+    @keyframes s3zero {0%,18%{opacity:1} 19%,93%{opacity:0} 94%,100%{opacity:1}}
+    @keyframes s3val  {0%,18%{opacity:0} 19%,93%{opacity:1} 94%,100%{opacity:0}}
+    @keyframes s1zero {0%,54%{opacity:1} 55%,93%{opacity:0} 94%,100%{opacity:1}}
+    @keyframes s1val  {0%,54%{opacity:0} 55%,93%{opacity:1} 94%,100%{opacity:0}}
+    @keyframes flashG {0%,18%{opacity:0} 19%,22%{opacity:.55} 27%,100%{opacity:0}}
+    @keyframes flashR {0%,54%{opacity:0} 55%,58%{opacity:.55} 63%,100%{opacity:0}}
+
+    /* row status labels */
+    @keyframes first3 {0%,4%{opacity:0} 5%,34%{opacity:1} 36%,100%{opacity:0}}
+    @keyframes first1 {0%,40%{opacity:0} 41%,70%{opacity:1} 72%,100%{opacity:0}}
+    @keyframes lock1  {0%,4%{opacity:0} 5%,34%{opacity:1} 36%,100%{opacity:0}}
+    @keyframes lock3  {0%,40%{opacity:0} 41%,70%{opacity:1} 72%,100%{opacity:0}}
+    @keyframes lockB  {0%,4%{opacity:0} 5%,34%{opacity:1} 36%,40%{opacity:0} 41%,70%{opacity:1} 72%,100%{opacity:0}}
+
+    /* captions */
+    @keyframes capWait    {0%,4%{opacity:1} 5%,33%{opacity:0} 34%,39%{opacity:1} 41%,69%{opacity:0} 71%,100%{opacity:1}}
+    @keyframes capFirst   {0%,4%{opacity:0} 5%,15%{opacity:1} 17%,40%{opacity:0} 41%,51%{opacity:1} 53%,100%{opacity:0}}
+    @keyframes capCorrect {0%,15%{opacity:0} 16%,26%{opacity:1} 28%,100%{opacity:0}}
+    @keyframes capWrong   {0%,51%{opacity:0} 52%,62%{opacity:1} 64%,100%{opacity:0}}
+    @keyframes capReset   {0%,27%{opacity:0} 28%,33%{opacity:1} 35%,63%{opacity:0} 64%,69%{opacity:1} 71%,100%{opacity:0}}
+
+    .a-b1{animation-name:b1} .a-b2{animation-name:b2} .a-b3{animation-name:b3} .a-b4{animation-name:b4}
+    .a-ledP3{animation-name:ledP3} .a-ledP1{animation-name:ledP1} .a-ledB{animation-name:ledBoth}
+    .a-w1{animation-name:w1} .a-w3{animation-name:w3} .a-mcu{animation-name:mcu}
+    .a-mbC{animation-name:mbC} .a-mbW{animation-name:mbW} .a-mbR{animation-name:mbR}
+    .a-mwC{animation-name:mwC} .a-mwW{animation-name:mwW} .a-mwR{animation-name:mwR}
+    .a-s3z{animation-name:s3zero} .a-s3v{animation-name:s3val; opacity:0}
+    .a-s1z{animation-name:s1zero} .a-s1v{animation-name:s1val; opacity:0}
+    .a-fG{animation-name:flashG; opacity:0} .a-fR{animation-name:flashR; opacity:0}
+    .a-first3{animation-name:first3; opacity:0} .a-first1{animation-name:first1; opacity:0}
+    .a-lock1{animation-name:lock1; opacity:0} .a-lock3{animation-name:lock3; opacity:0} .a-lockB{animation-name:lockB; opacity:0}
+    .a-capWait{animation-name:capWait} .a-capFirst{animation-name:capFirst; opacity:0}
+    .a-capCorrect{animation-name:capCorrect; opacity:0} .a-capWrong{animation-name:capWrong; opacity:0} .a-capReset{animation-name:capReset; opacity:0}
+    .lbl { font-size: 11px; font-weight: 700; }
+  </style>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#111c33"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="480" rx="18" fill="url(#bg)"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="700" style="fill:#00d4ff">⚡ Multiplayer Quiz Buzzer: First Press + Marking System</text>
+
+  <!-- wires: players to MCU -->
+  <path class="wire loop a-w1" d="M106 115 H290"/>
+  <path class="wire" d="M106 185 H290"/>
+  <path class="wire loop a-w3" d="M106 255 H290"/>
+  <path class="wire" d="M106 325 H290"/>
+  <!-- wires: MCU to LEDs -->
+  <path class="wire loop a-w1" d="M470 115 H507"/>
+  <path class="wire" d="M470 185 H507"/>
+  <path class="wire loop a-w3" d="M470 255 H507"/>
+  <path class="wire" d="M470 325 H507"/>
+  <!-- wires: moderator to MCU -->
+  <path class="wire loop a-mwC" d="M310 394 V370"/>
+  <path class="wire loop a-mwW" d="M380 394 V370"/>
+  <path class="wire loop a-mwR" d="M450 394 V370"/>
+
+  <!-- MCU -->
+  <rect class="loop a-mcu" x="290" y="70" width="180" height="300" rx="14" fill="#0f1b33" stroke="#0077b6" stroke-width="4"/>
+  <text x="380" y="205" text-anchor="middle" font-size="14" font-weight="700">MICROCONTROLLER</text>
+  <text x="380" y="228" text-anchor="middle" font-size="12" style="fill:#94a3b8">first-press detection</text>
+  <text x="380" y="246" text-anchor="middle" font-size="12" style="fill:#94a3b8">input locking</text>
+  <text x="380" y="264" text-anchor="middle" font-size="12" style="fill:#94a3b8">+ / − score logic</text>
+
+  <!-- player buttons -->
+  <circle class="btn loop a-b1" cx="80" cy="115" r="26"/>
+  <circle class="btn loop a-b2" cx="80" cy="185" r="26"/>
+  <circle class="btn loop a-b3" cx="80" cy="255" r="26"/>
+  <circle class="btn loop a-b4" cx="80" cy="325" r="26"/>
+  <g text-anchor="middle" font-size="16" font-weight="700">
+    <text x="80" y="121">P1</text><text x="80" y="191">P2</text><text x="80" y="261">P3</text><text x="80" y="331">P4</text>
+  </g>
+
+  <!-- LEDs -->
+  <circle class="led loop a-ledP1" cx="520" cy="115" r="13"/>
+  <circle class="led loop a-ledB" cx="520" cy="185" r="13"/>
+  <circle class="led loop a-ledP3" cx="520" cy="255" r="13"/>
+  <circle class="led loop a-ledB" cx="520" cy="325" r="13"/>
+
+  <!-- scoreboard -->
+  <rect x="565" y="60" width="315" height="310" rx="14" fill="#0b1426" stroke="#475569" stroke-width="3"/>
+  <text x="722" y="84" text-anchor="middle" font-size="13" font-weight="700" style="fill:#94a3b8">SCOREBOARD</text>
+  <rect x="575" y="89" width="295" height="52" rx="8" fill="#0f1b33"/>
+  <rect x="575" y="159" width="295" height="52" rx="8" fill="#0f1b33"/>
+  <rect x="575" y="229" width="295" height="52" rx="8" fill="#0f1b33"/>
+  <rect x="575" y="299" width="295" height="52" rx="8" fill="#0f1b33"/>
+  <!-- score flashes -->
+  <rect class="loop a-fG" x="575" y="229" width="295" height="52" rx="8" fill="#22c55e"/>
+  <rect class="loop a-fR" x="575" y="89" width="295" height="52" rx="8" fill="#ef4444"/>
+
+  <g font-size="14" font-weight="700">
+    <text x="592" y="121">PLAYER 1</text><text x="592" y="191">PLAYER 2</text>
+    <text x="592" y="261">PLAYER 3</text><text x="592" y="331">PLAYER 4</text>
+  </g>
+
+  <!-- row status labels -->
+  <g class="lbl" text-anchor="middle">
+    <text class="loop a-lock1" x="715" y="120" style="fill:#f87171">LOCKED</text>
+    <text class="loop a-first1" x="715" y="120" style="fill:#4ade80">FIRST!</text>
+    <text class="loop a-lockB" x="715" y="190" style="fill:#f87171">LOCKED</text>
+    <text class="loop a-lock3" x="715" y="260" style="fill:#f87171">LOCKED</text>
+    <text class="loop a-first3" x="715" y="260" style="fill:#4ade80">FIRST!</text>
+    <text class="loop a-lockB" x="715" y="330" style="fill:#f87171">LOCKED</text>
+  </g>
+
+  <!-- scores -->
+  <g text-anchor="end" font-size="24" font-weight="800">
+    <text class="loop a-s1z" x="855" y="123">0</text>
+    <text class="loop a-s1v" x="855" y="123" style="fill:#f87171">−5</text>
+    <text x="855" y="193">0</text>
+    <text class="loop a-s3z" x="855" y="263">0</text>
+    <text class="loop a-s3v" x="855" y="263" style="fill:#4ade80">+10</text>
+    <text x="855" y="333">0</text>
+  </g>
+
+  <!-- moderator buttons -->
+  <circle class="mbtn loop a-mbC" cx="310" cy="420" r="26" style="stroke:#22c55e"/>
+  <circle class="mbtn loop a-mbW" cx="380" cy="420" r="26" style="stroke:#ef4444"/>
+  <circle class="mbtn loop a-mbR" cx="450" cy="420" r="26" style="stroke:#f59e0b"/>
+  <g text-anchor="middle" font-size="9" font-weight="700">
+    <text x="310" y="423">CORRECT</text><text x="380" y="423">WRONG</text><text x="450" y="423">RESET</text>
+  </g>
+  <text x="380" y="466" text-anchor="middle" font-size="11" style="fill:#64748b">MODERATOR CONTROLS</text>
+
+  <!-- captions -->
+  <g text-anchor="middle" font-size="15" font-weight="600">
+    <text class="loop a-capWait" x="720" y="425" style="fill:#cbd5e1">Waiting for first press…</text>
+    <text class="loop a-capFirst" x="720" y="425" style="fill:#00d4ff">First press wins, others locked</text>
+    <text class="loop a-capCorrect" x="720" y="425" style="fill:#4ade80">Moderator: CORRECT → +10 marks</text>
+    <text class="loop a-capWrong" x="720" y="425" style="fill:#f87171">Moderator: WRONG → −5 marks</text>
+    <text class="loop a-capReset" x="720" y="425" style="fill:#fbbf24">Moderator: RESET → next question</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1YjZhMmFkZS1lMmVmLTQwNzgtYmNmNC05ZGY2OThmNDE2ZDMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaM/ro58YDYiWbXNyIFXNQNAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxMjNkODM1My03NTExLTQ1ODYtYmFkOC0zZjk0OWNjMGIyNDNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoZRo5KFyDfhzWUzD2kmwWFAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggVyh8hkP8UtYvkp9daE06cN+XjijobMGxfyf6OiCi9iGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLG7CBZ3zYN0tXQB6G8qvVgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGfn7u0QafNEt54vzFZKZI2OXb3X4xjZ5+OlnnxK1n1aZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS1vZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjViNmEyYWRlLWUyZWYtNDA3OC1iY2Y0LTlkZjY5OGY0MTZkMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmY4MzhkZTllLTYwODItNDk1OS05NmY0LWU3MjgxYWJkMzdhNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBXKHyGQ/xS1i+Sn11oTTpw35eOKOhswbF/J/o6IKL2IaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg9ZsWFCaLWbT1TL/yntRTGGRVkhP6gFkGtS2oQGEdJPOiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggTsrr1TJdsTrcCPgtpdGY19jw089PPb3cg3WzMUrFHDN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEOh/UxLF41/AmmMuy7bSoNSetUYYJe9tLm6fWrIV7g1GA0SJYnfpbSeE1oJpZlfP8iFme64jVkNkIpPxZZo9+Q=</c2pa:manifest></metadata></svg>
